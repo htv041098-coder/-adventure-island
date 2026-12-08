@@ -12,7 +12,7 @@ Mở trực tiếp `index.html` rồi chọn **Chơi Đảo Hồi Sinh** hoặc 
 | --- | --- | --- |
 | Vụ rơi trên đảo | Tìm ba lô, lấy nước và dò tín hiệu của Linh | Lấy túi sơ cứu trên gò đá |
 | Khu rừng săn mồi | Theo dấu chân, vượt cuộc phục kích và tìm Linh | Nhặt bộ đàm phụ để nghe tần số nội bộ |
-| Phòng thí nghiệm bỏ hoang | Lấy thẻ, cấp điện và mở buồng giam | Đọc hồ sơ hồi sinh trên tầng bảo trì |
+| Phòng thí nghiệm bỏ hoang | Lấy chìa khóa, cấp điện và mở buồng giam | Đọc hồ sơ hồi sinh trên tầng bảo trì |
 | Đầm lầy tử thần | Lấy cầu chì và cuộn dây, vượt con khổng lồ rồi tháo lõi | Kiểm tra bè cứu hộ |
 | Căn cứ trung tâm | Lấy mã khởi động rồi dùng đúng điểm tương tác để cứu nhóm hoặc rời đi | Nghe bản ghi về đàn săn mồi |
 | Cuộc trốn chạy cuối cùng | Đến máy bay trước khi hết giờ. Nhánh cứu người cần bảo vệ hai trạm tập kết | Bật đèn hiệu đường băng |

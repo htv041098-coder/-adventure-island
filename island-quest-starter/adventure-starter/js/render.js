@@ -108,10 +108,10 @@ class CreatureArt {
     this.display = display;
   }
 
-  draw(kind, colors, x, feet, facing, frame, scale, moving, striking) {
+  draw(kind, colors, x, feet, facing, frame, scale, moving, striking, tail = 0) {
     const g = this.g;
-    const step = moving ? Math.round(Math.sin(frame * .56) * 3) : 0;
-    const open = striking ? 3 : 0;
+    const step = moving ? Math.sin(frame * .5) * 3 : 0;
+    const open = striking ? 2 + Math.sin(frame * .48) : 0;
     const { color, shade } = colors;
     const poly = (points, fill) => {
       g.fillStyle = fill;
@@ -124,13 +124,14 @@ class CreatureArt {
       g.stroke();
     };
     g.save();
+    g.lineJoin = 'round';
     g.translate(this.display.snap(x), this.display.snap(feet));
     g.scale(scale * facing, scale);
     if (kind === 'stego') {
       for (const [dx, h] of [[-17, 6], [-9, 11], [0, 12], [9, 8]]) {
         poly([[dx - 5, -17], [dx, -17 - h], [dx + 4, -17]], '#eab478');
       }
-      poly([[-31,-15],[-18,-12],[-13,-18],[7,-19],[15,-13],[23,-11],[24,-5],[13,-5],
+      poly([[-31+Math.abs(tail)*9,-15+tail*12],[-24,-13+tail*5],[-18,-12],[-13,-18],[7,-19],[15,-13],[23,-11],[24,-5],[13,-5],
         [9,-1],[4,-1],[3,-7],[-8,-7],[-11+step,0],[-17+step,0],[-15,-9],[-22,-10]], color);
       g.fillStyle = shade;
       g.fillRect(-10, -10, 18, 3);
@@ -172,6 +173,7 @@ class Renderer {
     this.mountAnimation = new AnimationManager();
     this.particles = new ParticleSystem();
     this.skillEffects = new SkillEffects(this.g, this.display);
+    this.itemArt = new ItemArt(this.g, this.display);
     this.evolutionArt = new EvolutionArt(this.g, this.display);
     this.creatureArt = new CreatureArt(this.g, this.display);
     this.lighting = new LightingSystem(this.g, this.display);
@@ -199,23 +201,26 @@ class Renderer {
     return { x: prior.x + (actor.x - prior.x) * alpha, y: prior.y + (actor.y - prior.y) * alpha };
   }
 
-  actor(player, position, cam, frame, game) {
+  actor(player, position, cam, frame, game, action) {
     const x = position.x + player.w / 2 - cam.x;
     const y = position.y + player.h - cam.y;
     const state = this.animation.player(player);
-    const action = game.combat.motion.current;
-    const pose = this.skillEffects.bodyMotion(action);
     let feet = y;
     let riderX = x;
     let scale = .72;
     if (player.mount) {
       const dino = DINOSAURS[player.mount];
+      const tailStrike = player.mountStrike && player.strikeMove === 'basic' && dino.attack.style === 'tail';
+      const motion = action ?? (tailStrike ? { kind: 'sweep', facing: player.facing,
+        tick: 12 - player.mountStrike, windup: 2, active: 4, recovery: 6 } : null);
+      const pose = this.skillEffects.bodyMotion(motion);
       const level = game.inventory.level(player.mount);
       const art = dino.sprite ?? player.mount;
       const cadence = this.mountAnimation.mount(player);
       const elapsed = this.mountAnimation.elapsed(player, cadence, frame);
       const [offsetX, offsetY] = dino.saddle ?? this.sprites.pose(art, cadence, elapsed);
-      const bob = cadence === 'fly' || cadence === 'swim' ? Math.sin(elapsed / 5) * 1.5 : 0;
+      const bob = cadence === 'fly' || cadence === 'swim' ? Math.sin(elapsed / 5) * 1.5 :
+        cadence === 'idle' ? Math.sin(frame * .1) * .45 : 0;
       const mountScale = .75;
       const mountX = x + pose.x;
       const mountY = y + bob + pose.y;
@@ -226,7 +231,7 @@ class Renderer {
         }
       } else if (dino.shape) {
         this.creatureArt.draw(dino.shape, dino, mountX, mountY, player.facing, frame, mountScale,
-          Math.abs(player.vx) > .2, player.mountStrike || player.dash || action);
+          Math.abs(player.vx) > .2, player.mountStrike || player.dash || action, mountGesture(motion).tail);
       } else {
         this.sprites.sprite(art, cadence, elapsed, mountX, mountY, player.facing, mountScale);
       }
@@ -336,9 +341,8 @@ class Renderer {
       }
       this.g.globalAlpha = 1;
       this.sprites.sprite('traveler', 'idle', frame, x, feet, -1, .58);
-    } else {
-      const door = point.art.startsWith('gate');
-      this.sprites.prop(point.art, x, feet, door ? 22 : 15, door ? 33 : 14);
+    } else if (!this.itemArt.draw(point.art, x, feet - 2, 1.5)) {
+      this.sprites.prop(point.art, x, feet, 22, 33);
     }
     const marker = feet - (point.art.startsWith('gate') ? 40 : 28) + Math.round(Math.sin(frame / 9) * 2);
     const color = point.bonus ? '#9df2d2' : '#ffe49b';
@@ -392,7 +396,8 @@ class Renderer {
       this.particles.advance(game, view, tick, effects);
     }
     const shake = settings.effects ? Math.max(this.particles.shake, game.combat.shake) : 0;
-    const action = game.combat.motion.current;
+    const current = game.combat.motion.current;
+    const action = current && { ...current, tick: Math.max(0, current.tick - 1 + blend) };
     const cam = { x: this.display.snap(view.x + Math.sin(this.frame * 2.4) * shake * .38),
       y: this.display.snap(view.y + Math.cos(this.frame * 2.6) * shake * .27) };
     const inside = (x, y, pad = 54) => x >= cam.x - pad && x <= cam.x + VIEW_WIDTH + pad &&
@@ -423,8 +428,11 @@ class Renderer {
     const playerPosition = this.position(player, world.items, blend);
     this.lighting.shadow(world, player, playerPosition, cam, quality);
     for (const exit of world.exits) {
-      if (inside(exit.x, exit.y)) this.sprites.prop(game.gate(exit.requirement) ? 'gate-open' : 'gate-closed',
-        exit.x + exit.w / 2 - cam.x, exit.y + exit.h - cam.y, 25, 37);
+      if (!inside(exit.x, exit.y)) continue;
+      const open = game.gate(exit.requirement);
+      const x = exit.x + exit.w / 2 - cam.x, feet = exit.y + exit.h - cam.y;
+      this.sprites.prop(open ? 'gate-open' : 'gate-closed', x, feet, 25, 37);
+      if (!open) this.itemArt.draw('lock', x, feet - 9);
     }
     for (const item of world.items) {
       if (game.collected.has(item.id) || !inside(item.x, item.y)) continue;
@@ -450,12 +458,12 @@ class Renderer {
       this.skillEffects.shot(shot, this.position(shot, world.items, blend), cam, frame, settings.effects);
     }
     if (settings.effects) this.skillEffects.mount(player, playerPosition, cam, frame, game.inventory.level(player.mount));
-    this.actor(player, playerPosition, cam, frame, game);
+    this.actor(player, playerPosition, cam, frame, game, action);
     if (game.combat.cast) {
       this.skillEffects.cast(playerPosition, cam, frame, game.combat.cast);
     }
     if (action) {
-      this.skillEffects.action(action, playerPosition, cam, frame);
+      this.skillEffects.action(action, playerPosition, cam, frame, settings.effects);
     } else if (player.mount && player.mountStrike) {
       this.skillEffects.mountedStrike(player, playerPosition, cam, frame,
         game.inventory.level(player.mount), settings.effects);

@@ -170,6 +170,28 @@ class ParticleSystem {
   }
 }
 
+function mountGesture(move) {
+  const ease = (time, duration) => {
+    const t = clamp(time / duration, 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  if (!move) return { lean: 0, jaw: 0, tail: 0 };
+  const follow = move.tick - move.windup;
+  const settle = 1 - ease(follow, move.active + move.recovery);
+  if (move.kind === 'bite') {
+    const opening = ease(move.tick, move.windup * .8);
+    const snap = ease(follow + 1, 3);
+    const lean = -2.5 * opening + 7 * ease(follow + 2, 4);
+    return { lean: lean * settle, jaw: opening * (1 - .86 * snap) * 9 * settle, tail: -.18 * settle };
+  }
+  if (move.kind === 'sweep') {
+    const gather = ease(move.tick, move.windup * .8);
+    const lash = ease(follow + 2, 6);
+    return { lean: (2 * gather - 4 * lash) * settle, jaw: 0, tail: (-.65 * gather + 1.48 * lash) * settle };
+  }
+  return { lean: 0, jaw: 0, tail: 0 };
+}
+
 class SkillEffects {
   constructor(g, display) {
     this.g = g;
@@ -209,6 +231,10 @@ class SkillEffects {
     const facing = actor.facing;
     const x = position.x + actor.w / 2 - cam.x;
     const y = position.y + 6 - cam.y;
+    if (attack.style === 'tail' && actor.strikeMove === 'basic') {
+      this.tailTrail(x, y + 2, facing, (10 - actor.mountStrike) / 9, dino.color, fancy);
+      return;
+    }
     const swing = ['bite', 'claw', 'sweep', 'air', 'lunge', 'echo'].includes(actor.strikeMove);
     if (attack.speed && !swing) {
       this.pixel(x + facing * 13, y - 4, 3, 2, dino.color);
@@ -228,6 +254,10 @@ class SkillEffects {
     if (!move) return { x: 0, y: 0 };
     const progress = clamp(move.tick / move.windup, 0, 1);
     const recovery = Math.max(0, 1 - (move.tick - move.windup) / (move.active + move.recovery));
+    if (move.kind === 'bite' || move.kind === 'sweep') {
+      const { lean, tail } = mountGesture(move);
+      return { x: move.facing * lean, y: move.kind === 'bite' ? Math.abs(lean) * -.22 : Math.abs(tail) * -1.3 };
+    }
     if (move.ground) return { x: 0, y: move.tick <= move.windup ? -Math.round(progress * 5) : Math.round(2 * recovery) };
     if (move.kind === 'roar' || move.kind === 'breath') {
       return { x: -move.facing * (move.tick < move.windup ? 3 * progress : 0),
@@ -237,7 +267,21 @@ class SkillEffects {
       y: move.kind === 'wingbeat' ? -3 * recovery : 0 };
   }
 
-  action(move, position, cam, frame) {
+  tailTrail(x, y, facing, progress, color, fancy) {
+    const g = this.g;
+    const fade = Math.sin(clamp(progress, 0, 1) * Math.PI);
+    const start = facing > 0 ? 2.7 - progress * 2.5 : .5 + progress * 2.5;
+    g.save();
+    g.globalAlpha = fade * .67;
+    this.ring(x, y, 25, 8, start, 1.45, color);
+    if (fancy) {
+      g.globalAlpha = fade * .27;
+      this.ring(x, y + 1, 21, 6, start + .28, .88, '#fff0c4');
+    }
+    g.restore();
+  }
+
+  action(move, position, cam, frame, fancy) {
     const p = move.player, facing = move.facing;
     const x = position.x + p.w / 2 - cam.x, y = position.y + p.h - cam.y;
     const { color, light } = ELEMENTS[move.element] ?? ELEMENTS.earth;
@@ -247,22 +291,15 @@ class SkillEffects {
       const radius = 8 + move.tick / move.windup * 7;
       this.ring(x, y - (move.kind === 'roar' ? 20 : 1), radius, radius * .33, frame * .15, 4.8, color);
     }
-    if (move.kind === 'bite' && (active || move.tick > move.windup - 3)) {
-      const jawX = x + facing * 18;
-      const jawY = y - 15;
-      const opening = active ? Math.max(2, 7 - (move.tick - move.windup)) : 8;
-      for (let i = 0; i < 5; i++) {
-        const dx = facing * (i * 2 - 4);
-        this.pixel(jawX + dx, jawY - opening + i % 2, 2, i % 2 + 1, light);
-        this.pixel(jawX + dx, jawY + opening - i % 2, 2, 2, color);
-      }
-      if (move.target && move.tick >= move.windup + move.active - 4) {
-        this.pixel(jawX + facing * 5, jawY - 2, 3, 2, '#ffebbd');
-      }
+    if (move.kind === 'bite' && charged && move.tick < move.windup + 4) {
+      const jawX = x + facing * (move.reach - 2);
+      const jawY = y - 17;
+      this.pixel(jawX + facing * 4, jawY, 2, 1, light);
+      this.pixel(jawX + facing * 6, jawY - 3, 1, 2, color);
     }
-    if (move.kind === 'sweep' && active) {
-      this.ring(x, y - 6, 28, 10, frame * move.facing * .39, 4.9, color);
-      this.ring(x, y - 5, 25, 8, frame * move.facing * .39 + .3, 2.6, light);
+    if (move.kind === 'sweep' && move.tick >= move.windup - 1) {
+      const progress = (move.tick - move.windup + 1) / (move.active + move.recovery + 1);
+      this.tailTrail(x, y - 7, facing, progress, color, fancy);
     }
     if (move.kind === 'wingbeat' && active) {
       for (const d of [-1, 1]) {

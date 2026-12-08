@@ -49,6 +49,38 @@ class EvolutionArt {
     g.stroke();
   }
 
+  rounded(points, color, outline) {
+    const g = this.g;
+    const midpoint = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    g.beginPath();
+    g.moveTo(...midpoint(points.at(-1), points[0]));
+    points.forEach(([x, y], index) => {
+      g.quadraticCurveTo(x, y, ...midpoint(points[index], points[(index + 1) % points.length]));
+    });
+    g.closePath();
+    g.fillStyle = color;
+    g.strokeStyle = outline;
+    g.lineWidth = 1;
+    g.fill();
+    g.stroke();
+  }
+
+  tail(length, bend, color, shade, frame) {
+    const g = this.g;
+    const twitch = Math.sin(frame * .16) * (2 - Math.min(1, Math.abs(bend)));
+    const tipX = -length - 10 + Math.abs(bend) * 18;
+    const tipY = -15 + 17 * bend + twitch;
+    g.beginPath();
+    g.moveTo(-10, -23);
+    g.bezierCurveTo(-18, -23, tipX + 11, tipY - 5, tipX, tipY);
+    g.bezierCurveTo(tipX + 7, tipY + 5, -23, -9 + bend * 3, -12, -8);
+    g.closePath();
+    g.fillStyle = color;
+    g.strokeStyle = shade;
+    g.fill();
+    g.stroke();
+  }
+
   dinosaur(id, level, x, feet, facing, frame, actor, casting, action) {
     const form = DINO_FORMS[id], dino = DINOSAURS[id], element = ELEMENTS[DINO_COMBAT[id].element];
     const legendary = level === 3;
@@ -61,6 +93,7 @@ class EvolutionArt {
     const bracing = action?.ground && action.tick <= action.windup;
     const roaring = action?.kind === 'roar';
     const breathing = action?.kind === 'breath';
+    const { jaw, tail } = mountGesture(action);
     const screen = this.g;
     const g = this.sprite;
     this.g = g;
@@ -68,6 +101,8 @@ class EvolutionArt {
     g.save();
     g.translate(48, 55);
     const plate = (points, color) => this.poly(points, color);
+    const soft = (points, color) => this.rounded(points, color, form.dark);
+    if (form.body !== 'flyer') this.tail(n, tail, dino.color, form.dark, frame);
     if (form.body === 'flyer' || form.body === 'swimmer') {
       const flap = action?.kind === 'wingbeat' ? (active ? 9 : -7) : gait * (form.body === 'flyer' ? 2 : 1);
       plate([[-n,-12],[-n-7,-23+flap],[-n+4,-18],[-10,-22],[-8,-7]], form.dark);
@@ -79,16 +114,16 @@ class EvolutionArt {
       plate([[7,-12],[14,-11],[17-gait,-1-lift],[8-gait,-1-lift]], form.dark);
     }
     const normalNeck = form.body === 'runner' ? -29 : form.body === 'swimmer' ? -22 : -18;
-    const neck = normalNeck + (roaring ? active ? -7 : -3 : breathing && active ? 3 : 0);
+    const neck = normalNeck + (roaring ? active ? -7 : -3 : breathing && active ? 3 : 0) - jaw * .27;
     if (legendary) {
-      plate([[-n-6,-14],[-n-11,-20],[-n,-19],[-13,-25],[-2,-26],[9,-21],
+      soft([[-20,-14],[-20,-21],[-13,-25],[-2,-26],[9,-21],
         [12,neck-3],[22,neck-5],[30,neck+1],[28,neck+8],[16,neck+8],[13,-8],[5,-4],[-12,-5],[-19,-10]], form.dark);
-      plate([[-n-3,-16],[-13,-22],[-3,-24],[9,-21],[15,neck-1],[24,neck-2],
+      soft([[-20,-17],[-13,-22],[-3,-24],[9,-21],[15,neck-1],[24,neck-2],
         [28,neck+2],[20,neck+6],[12,neck+5],[8,-10],[-8,-8],[-16,-11]], dino.color);
-      plate([[-16,-15],[-10,-21],[-2,-20],[4,-15],[-2,-9],[-11,-9]], form.pale);
+      soft([[-16,-15],[-10,-21],[-2,-20],[4,-15],[-2,-9],[-11,-9]], form.pale);
       plate([[2,-16],[9,-18],[13,-14],[8,-8],[2,-10]], element.color);
     } else {
-      plate([[-n-4,-14],[-n,-17],[-12,-19],[-4,-22],[9,-19],[13,neck],[20,neck-2],[25,neck+3],
+      soft([[-19,-14],[-20,-18],[-12,-19],[-4,-22],[9,-19],[13,neck],[20,neck-2],[25,neck+3],
         [23,neck+8],[14,neck+8],[10,-7],[-7,-6],[-17,-10]], dino.color);
       plate([[-14,-18],[-7,-20],[-2,-17],[-6,-12],[-12,-12]], form.dark);
     }
@@ -108,15 +143,17 @@ class EvolutionArt {
       plate([[3,-9],[9,-9],[10+gait,0],[4+gait,0]], dino.color);
       if (legendary) plate([[-13,-9],[-8,-9],[-11-gait,0],[-17-gait,0]], element.color);
     }
+    g.fillStyle = form.dark;
+    g.fillRect(head - 5, neck + 1, 4, 3);
     g.fillStyle = element.light;
-    g.fillRect(head-4, neck+2, 2, 2);
-    if (active && (breathing || roaring || action.kind === 'bite')) {
-      const jaw = action.target ? 2 : roaring ? 8 : 5;
-      plate([[head-2,neck+5],[head+6,neck+5],[head+7,neck+7+jaw],[head-3,neck+7+jaw]], form.dark);
-      plate([[head-3,neck+7+jaw],[head+8,neck+7+jaw],[head+6,neck+10+jaw],[head-3,neck+9+jaw]], dino.color);
+    g.fillRect(head - 3, neck + 1, 1.5, 1.5);
+    if (jaw > .65 || active && (breathing || roaring)) {
+      const opening = action.target ? Math.max(2, jaw) : roaring ? 8 : breathing ? 5 : jaw;
+      soft([[head-3,neck+5],[head+6,neck+5],[head+8,neck+7+opening],[head-3,neck+8+opening]], '#39283d');
+      soft([[head-4,neck+8+opening],[head+8,neck+7+opening],[head+7,neck+11+opening],[head-4,neck+10+opening]], dino.color);
       if (action.kind === 'bite') {
         g.fillStyle = form.pale;
-        g.fillRect(head + 3, neck + 6, 2, 2);
+        g.fillRect(head + 3, neck + 6, 1.5, Math.min(2, opening));
       }
     } else if (actor.mountStrike || casting) {
       g.fillStyle = form.dark;

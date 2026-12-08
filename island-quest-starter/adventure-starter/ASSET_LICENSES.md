@@ -15,6 +15,6 @@ Ghi công toàn bộ nhóm OPP theo danh sách đi kèm bộ tài nguyên và tr
 
 ## Đồ họa tạo cho dự án
 
-`sky-*.png`, `layer-*.png`, `aqua.png`, `wing.png`, `bat.png`, `beetle.png`, `fish.png`, `egg*.png`, `fruit.png`, `pearl.png`, `axe.png`, `spear.png`, `sling.png`, `gate-*.png`, `water.png` và `lava.png` được vẽ hoặc dựng thành PNG cho bản nâng cấp. Hiệu ứng hạt, ánh sáng và giao diện do mã Canvas/CSS thực hiện.
+`sky-*.png`, `layer-*.png`, `aqua.png`, `wing.png`, `bat.png`, `beetle.png`, `fish.png`, `egg*.png`, `fruit.png`, `pearl.png`, `axe.png`, `spear.png`, `sling.png`, `gate-*.png`, `water.png` và `lava.png` được vẽ hoặc dựng thành PNG cho bản nâng cấp. Hiệu ứng hạt, ánh sáng, giao diện và các biểu tượng nhiệm vụ trong `js/item-art.js` do mã Canvas/CSS thực hiện.
 
 Bản bàn giao dùng hai bộ OpenGameArt ở trên và asset tạo trong dự án. Máy chủ tải gói Kenney đã trả HTTP 403 khi truy cập ba gói được đề xuất. Các gói itch.io và GetAssetPack trong danh sách tham khảo không được đóng kèm.
