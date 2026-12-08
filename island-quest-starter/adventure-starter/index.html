@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A pixel-art island adventure, playable offline.">
+  <title>Island Quest · Ash &amp; Tide</title>
+  <link rel="icon" type="image/png" href="assets/fruit.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="js/input.js"></script>
+  <script defer src="js/collision.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/camera.js"></script>
+  <script defer src="js/loop.js"></script>
+  <script defer src="js/tilemap.js"></script>
+  <script defer src="js/world-data.js"></script>
+  <script defer src="js/expedition-data.js"></script>
+  <script defer src="js/dinosaur.js"></script>
+  <script defer src="js/inventory.js"></script>
+  <script defer src="js/combat-data.js"></script>
+  <script defer src="js/combat-motion.js"></script>
+  <script defer src="js/combat.js"></script>
+  <script defer src="js/player.js"></script>
+  <script defer src="js/enemy.js"></script>
+  <script defer src="js/boss.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/expedition.js"></script>
+  <script defer src="js/save.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="assets/manifest.js"></script>
+  <script defer src="js/assets.js"></script>
+  <script defer src="js/display.js"></script>
+  <script defer src="js/graphics.js"></script>
+  <script defer src="js/evolution-art.js"></script>
+  <script defer src="js/render.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main class="arcade">
+    <header class="masthead">
+      <span class="wordmark"><i aria-hidden="true"></i> ISLAND QUEST</span>
+      <span data-copy="edition">TRO &amp; THỦY TRIỀU</span>
+      <button type="button" id="fullscreen" data-copy="fullscreen" hidden></button>
+    </header>
+    <div class="frame">
+      <section class="stage" id="stage" tabindex="-1" aria-label="Island Quest">
+        <canvas id="game" width="640" height="360">Island Quest</canvas>
+        <p class="loading" id="loading" role="status">Đang tải hình ảnh…</p>
+        <div class="hud" id="hud" hidden>
+          <div class="hud-top">
+            <span class="area" id="area"></span>
+            <button class="menu-button" id="pause" type="button" data-copy="pause"></button>
+          </div>
+          <div class="hud-row">
+            <div class="health" id="health" role="meter" aria-valuemin="0" aria-valuemax="8"></div>
+            <span class="gear" id="gear"></span>
+            <span class="gear" id="ultimate-status" hidden></span>
+          </div>
+          <div class="boss" id="boss-bar" hidden>
+            <span id="boss-name"></span><progress id="boss-health"></progress>
+          </div>
+          <div class="mission" id="mission" hidden>
+            <span id="mission-objective"></span><span id="mission-clock" hidden></span>
+          </div>
+          <p class="interaction" id="interaction" hidden></p>
+          <p class="hint" id="hint" role="status"></p>
+          <div class="shortcuts">
+            <button id="open-map" type="button" data-copy="map"></button>
+            <button id="open-inventory" type="button" data-copy="inventory"></button>
+          </div>
+        </div>
+        <section class="panel title-panel" id="title-panel" data-screen="title" hidden>
+          <h1>ISLAND<br>QUEST</h1>
+          <p class="subtitle" data-copy="edition"></p>
+          <div class="actions">
+            <button class="primary" id="expedition-new" type="button" data-copy="expeditionNew"></button>
+            <button id="expedition-continue" type="button" data-copy="expeditionContinue" hidden></button>
+            <button id="new" type="button" data-copy="new"></button>
+            <button id="continue" type="button" data-copy="continue"></button>
+            <button id="title-settings" type="button" data-copy="settings"></button>
+          </div>
+        </section>
+        <section class="panel modal" data-screen="pause" hidden>
+          <h2 data-copy="paused"></h2>
+          <div class="actions">
+            <button class="primary" data-go="play" data-copy="resume"></button>
+            <button id="save" data-copy="save"></button>
+            <button id="pause-settings" data-copy="settings"></button>
+            <button data-go="title" data-copy="title"></button>
+          </div>
+          <p class="panel-note" id="save-result" role="status"></p>
+        </section>
+        <section class="panel modal settings-panel" data-screen="settings" hidden>
+          <h2 data-copy="settings"></h2>
+          <div class="fields">
+            <label><span data-copy="language"></span>
+              <select id="language"><option value="vi">Tiếng Việt</option><option value="en">English</option></select>
+            </label>
+            <label><span data-copy="volume"></span>
+              <input id="volume" type="range" min="0" max="100" step="1">
+            </label>
+            <label><span data-copy="quality"></span>
+              <select id="quality">
+                <option value="auto" data-copy="auto"></option>
+                <option value="low" data-copy="low"></option>
+                <option value="high" data-copy="high"></option>
+                <option value="ultra" data-copy="ultra"></option>
+              </select>
+            </label>
+            <label><span data-copy="effects"></span>
+              <input id="effects" type="checkbox">
+            </label>
+          </div>
+          <button class="primary" id="settings-back" data-copy="back"></button>
+        </section>
+        <section class="panel modal map-panel" data-screen="map" hidden>
+          <h2 data-copy="map"></h2>
+          <div id="world-map">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M11 28H91V64H11V28 M72 28V64" fill="none" stroke="currentColor" stroke-dasharray="1.6 1.5"/>
+            </svg>
+          </div>
+          <p class="panel-note" id="map-guide"></p>
+          <button class="primary" data-go="play" data-copy="back"></button>
+        </section>
+        <section class="panel modal inventory-panel" data-screen="inventory" hidden>
+          <h2 data-copy="inventory"></h2>
+          <div id="inventory-content"></div>
+          <button class="primary" data-go="play" data-copy="back"></button>
+        </section>
+        <section class="panel modal market-panel" data-screen="market" aria-labelledby="market-title" hidden>
+          <div class="market-heading">
+            <h2 id="market-title" data-copy="market"></h2>
+            <span class="market-purse"><img src="assets/fruit.png" alt="" width="17" height="22"><span id="market-balance"></span></span>
+          </div>
+          <div class="market-tabs" role="group" data-label="marketCategory">
+            <button type="button" data-stock="weapon" data-copy="weapons" aria-pressed="true"></button>
+            <button type="button" data-stock="dinosaur" data-copy="dinosaurs" aria-pressed="false"></button>
+          </div>
+          <ul id="market-stock" class="market-stock"></ul>
+          <p id="market-status" class="panel-note" role="status"></p>
+          <button class="primary" data-go="play" data-copy="back"></button>
+        </section>
+        <section class="panel modal" data-screen="over" hidden>
+          <h2 data-copy="over"></h2>
+          <p class="panel-note" data-copy="overNote"></p>
+          <div class="actions">
+            <button class="primary" id="retry" data-copy="retry"></button>
+            <button data-go="title" data-copy="title"></button>
+          </div>
+        </section>
+        <section class="panel modal" data-screen="win" hidden>
+          <h2 id="win-heading"></h2>
+          <p class="panel-note" id="win-note"></p>
+          <p class="panel-note" id="win-score"></p>
+          <button class="primary" data-go="title" data-copy="title"></button>
+        </section>
+      </section>
+    </div>
+    <div class="touch" id="touch" hidden aria-label="Touch controls">
+      <div class="dpad">
+        <button data-action="up" data-label="up" class="north">▲</button>
+        <button data-action="left" data-label="left" class="west">◀</button>
+        <button data-action="right" data-label="right" class="east">▶</button>
+        <button data-action="down" data-label="down" class="south">▼</button>
+      </div>
+      <div class="touch-actions">
+        <button data-action="interact" data-copy="interact"></button>
+        <button data-action="skill" data-copy="skill"></button>
+        <button data-action="attack" data-copy="attack"></button>
+        <button data-action="jump" data-copy="jump"></button>
+        <button data-action="ultimate" data-copy="ultimate" hidden></button>
+      </div>
+    </div>
+    <footer class="keyboard">
+      <div><kbd>←</kbd><kbd>→</kbd> <span data-copy="move"></span></div>
+      <div><kbd>↑</kbd><kbd>↓</kbd> <span data-copy="climb"></span></div>
+      <div><kbd>Space</kbd> <span data-copy="jump"></span></div>
+      <div><kbd>A</kbd> <span data-copy="attack"></span></div>
+      <div><kbd>S</kbd> <span data-copy="skill"></span></div>
+      <div><kbd>F</kbd> <span data-copy="ultimate"></span></div>
+      <div><kbd>D</kbd> <span data-copy="interact"></span></div>
+      <div><kbd>Q</kbd> <span data-copy="swap"></span></div>
+    </footer>
+    <p class="asset-credits"><a href="./ASSET_LICENSES.md" data-copy="assetCredits">Nguồn và giấy phép đồ họa</a></p>
+  </main>
+</body>
+</html>
