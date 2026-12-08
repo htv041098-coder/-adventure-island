@@ -15,9 +15,9 @@ const ELEMENTS = {
 const DINO_COMBAT = {
   red: { element: 'fire', evolved: ['bite', 'sweep', 'cone'], legendary: ['bite', 'sweep', 'roar', 'cone', 'orb'],
     skill: 'cone', ultimate: ['Mưa Thiên Thạch', 'Meteor Fire'], field: 'meteor', voice: [45, 52, 65, 48] },
-  raptor: { element: 'shadow', evolved: ['claw', 'lunge', 'air'], legendary: ['claw', 'lunge', 'air', 'echo', 'claw'],
+  raptor: { element: 'shadow', evolved: ['bite', 'lunge', 'air'], legendary: ['bite', 'lunge', 'air', 'echo', 'bite'],
     skill: 'lunge', ultimate: ['Bão Bóng Đêm', 'Shadow Storm'], field: 'rush', voice: [62, 70, 58, 79] },
-  horn: { element: 'earth', evolved: ['bite', 'stomp', 'lunge'], legendary: ['bite', 'lunge', 'stomp', 'spikes'],
+  horn: { element: 'earth', evolved: ['bash', 'stomp', 'lunge'], legendary: ['bash', 'lunge', 'stomp', 'spikes'],
     skill: 'stomp', ultimate: ['Địa Chấn', 'Earthquake'], field: 'quake', voice: [39, 43, 48, 40] },
   wing: { element: 'wind', evolved: ['wingbeat', 'fan', 'air'], legendary: ['wingbeat', 'fan', 'air', 'vortex', 'rain'],
     skill: 'vortex', ultimate: ['Cuồng Phong', 'Hurricane'], field: 'hurricane', voice: [72, 79, 86, 93] },
@@ -25,12 +25,12 @@ const DINO_COMBAT = {
     skill: 'wave', ultimate: ['Sóng Thần', 'Tsunami'], field: 'tide', voice: [58, 67, 74, 62] },
   shell: { element: 'iron', evolved: ['sweep', 'stomp'], legendary: ['sweep', 'guard', 'lunge', 'stomp'],
     skill: 'guard', ultimate: ['Pháo Đài Sắt', 'Iron Fortress'], field: 'fortress', voice: [43, 55, 67, 76] },
-  thunder: { element: 'storm', evolved: ['shot', 'chain', 'orb'], legendary: ['shot', 'chain', 'lunge', 'spikes', 'orb'],
+  thunder: { element: 'storm', evolved: ['bite', 'chain', 'orb'], legendary: ['bite', 'chain', 'lunge', 'spikes', 'orb'],
     skill: 'chain', ultimate: ['Phán Quyết Sấm Sét', 'Thunder Judgment'], field: 'lightning', voice: [77, 89, 67, 96] },
-  blue: { element: 'ice', evolved: ['shot', 'cone', 'spikes'], legendary: ['shot', 'cone', 'spikes', 'vortex', 'rain'],
+  blue: { element: 'ice', evolved: ['bite', 'cone', 'spikes'], legendary: ['bite', 'cone', 'spikes', 'vortex', 'rain'],
     skill: 'cone', ultimate: ['Độ Không Tuyệt Đối', 'Absolute Zero'], field: 'blizzard', voice: [88, 83, 78, 73] },
-  green: { element: 'vine', evolved: ['sweep', 'wave', 'spikes'], legendary: ['sweep', 'lunge', 'spikes', 'vortex'],
-    skill: 'spikes', ultimate: ['Rừng Thức Giấc', 'Awakened Grove'], field: 'grove', voice: [55, 60, 64, 72] },
+  green: { element: 'vine', evolved: ['bite', 'sweep', 'spikes'], legendary: ['bite', 'sweep', 'spikes', 'vortex'],
+    skill: 'roar', ultimate: ['Rừng Thức Giấc', 'Awakened Grove'], field: 'grove', voice: [55, 60, 64, 72] },
   stego: { element: 'thorn', evolved: ['sweep', 'stomp'], legendary: ['sweep', 'guard', 'stomp', 'spikes'],
     skill: 'stomp', ultimate: ['Bão Gai', 'Thorn Tempest'], field: 'thorns', voice: [50, 54, 61, 73] }
 };

@@ -21,14 +21,51 @@ class CombatSystem {
   }
 
   reach(player, reach, sweep, facing) {
-    const x = player.x + player.w / 2, y = player.y + player.h / 2;
+    const center = player.x + player.w / 2;
+    const y = player.y + player.h / 2;
     return this.game.world.enemies.filter(enemy => {
       if (enemy.hp <= 0) return false;
-      const cx = enemy.x + enemy.w / 2, cy = enemy.y + enemy.h / 2;
-      const ahead = (cx - x) * facing;
-      return (sweep ? Math.abs(ahead) <= reach : ahead >= -4 && ahead <= reach) &&
-        Math.abs(cy - y) <= 17 && this.pathClear(x, y, cx, cy);
+      const enemyCenter = enemy.x + enemy.w / 2;
+      const side = sweep ? Math.sign(enemyCenter - center) || facing : facing;
+      const nearEdge = side > 0 ? enemy.x + 1 : enemy.x + enemy.w - 1;
+      const playerEdge = center + side * player.w / 2;
+      if ((enemyCenter - center) * side < -2 || (nearEdge - playerEdge) * side > reach) return false;
+      const hitY = clamp(y, enemy.y + 1, enemy.y + enemy.h - 1);
+      if (Math.abs(hitY - y) > 8) return false;
+      const hitX = clamp(center + side * 3, enemy.x + 1, enemy.x + enemy.w - 1);
+      return this.pathClear(center, y, hitX, hitY);
     });
+  }
+
+  headStomp(player, previousX, previousY) {
+    const descent = player.y - previousY;
+    if (!player.mount || descent <= 0 || player.swimming || player.climbing || player.flying || player.recoil) return;
+    const previousFeet = previousY + player.h;
+    let target = null;
+    for (const enemy of this.game.world.enemies) {
+      if (enemy.hp <= 0 || enemy === this.motion.current?.target ||
+          previousFeet > enemy.y + 1 || player.y + player.h < enemy.y) continue;
+      const contact = clamp((enemy.y - previousFeet) / descent, 0, 1);
+      const x = previousX + (player.x - previousX) * contact;
+      if (x + player.w - 2 <= enemy.x + 2 || x + 2 >= enemy.x + enemy.w - 2) continue;
+      if (!target || enemy.y < target.y) target = enemy;
+    }
+    if (!target) return;
+    const landingY = target.y - player.h;
+    if (this.game.world.collision.has({ ...player, y: landingY }, '#')) return;
+    const level = this.game.inventory.level(player.mount);
+    this.hit(target, 2 + level, null);
+    player.y = landingY;
+    player.vy = -4.25;
+    player.grounded = false;
+    player.coyote = 0;
+    player.dash = 0;
+    this.shake = Math.max(this.shake, 3);
+    this.game.audio.effect('stomp');
+    this.field('head-impact', player.x + player.w / 2, target.y, {
+      element: 'earth', damage: 0, width: 24, life: 10
+    });
+    return target;
   }
 
   hit(enemy, damage, element, direction = 1) {
@@ -276,9 +313,15 @@ class CombatSystem {
     const down = this.game.input.held('down');
     const alternate = id === 'wing' && !player.grounded && down ? 'air' :
       id === 'aqua' && player.swimming && down ? 'bite' : 'basic';
+    if (id === 'blue' && down) {
+      player.strikeMove = 'shot';
+      audio.effect('mountShot');
+      this.game.fire(dino.color, attack.damage, 5.1, 29, 6, 0, 0, { style: 'iceShard', element: 'chill', level });
+      return;
+    }
     const move = alternate !== 'basic' ? alternate : sequence?.[step] ?? 'basic';
     player.strikeMove = move;
-    if (!['bite', 'sweep', 'stomp', 'roar', 'wingbeat'].includes(move) &&
+    if (!['bite', 'bash', 'sweep', 'stomp', 'roar', 'wingbeat'].includes(move) &&
         !(move === 'cone' && kit.element === 'fire') && !(move === 'basic' && !attack.speed)) {
       audio.effect(attack.speed ? 'mountShot' : 'mountBite');
     }
@@ -288,9 +331,10 @@ class CombatSystem {
       this.game.fire(dino.color, attack.damage, attack.speed, attack.life, 6, 0, 0,
         { style: attack.style, element: id === 'blue' ? 'chill' : id === 'thunder' ? kit.element : null, level });
     } else {
-      const kind = id === 'red' ? 'bite' : 'bash';
-      if (['red', 'horn'].includes(id)) {
-        this.motion.start(kind, player, { damage: attack.damage, reach: attack.reach, element: id === 'horn' ? kit.element : null });
+      if (attack.style === 'bite' || attack.style === 'bash') {
+        this.motion.start(attack.style, player, {
+          damage: attack.damage, reach: attack.reach, element: kit.element, fast: id === 'raptor'
+        });
       } else {
         this.game.audio.effect('mountBite');
         player.melee(this.game, attack.damage, attack.reach, attack.sweep, id === 'shell' ? kit.element : null);
@@ -304,6 +348,10 @@ class CombatSystem {
     const x = player.x + player.w / 2, y = player.y + 9;
     const move = player.mount === 'red' && this.game.input.held('down') ? 'roar' :
       level === 1 && player.mount === 'thunder' ? 'shot' : kit.skill;
+    if (move === 'roar') {
+      this.motion.start('roar', player, { element: kit.element, damage: 0, width: 112 + level * 15 });
+      return;
+    }
     this.move(move, player, kit.element, damage, level);
     if (player.mount === 'aqua' && player.swimming) player.vx = player.facing * (level === 3 ? 4.5 : 3.5);
     if (player.mount === 'thunder' && level >= 2) player.dash = 10;
@@ -329,20 +377,20 @@ class CombatSystem {
       { style: 'element', element, level, ...options });
     switch (move) {
       case 'bite':
-        this.motion.start('bite', p, { damage, element, reach: 26, swallow: level === 3 && ['red','aqua'].includes(p.mount) });
+        this.motion.start('bite', p, { damage, element, reach: DINOSAURS[p.mount].attack.reach ?? 17,
+          fast: p.mount === 'raptor', swallow: level === 3 && ['red','aqua'].includes(p.mount) });
         break;
-      case 'claw': p.melee(this.game, damage, 24, false, element); break;
-      case 'sweep': this.motion.start('sweep', p, { damage, element, reach: 28, sweep: true }); break;
+      case 'bash': this.motion.start('bash', p, { damage, element, reach: 18 }); break;
+      case 'sweep': this.motion.start('sweep', p, { damage, element, reach: 17, sweep: true }); break;
       case 'roar': this.motion.start('roar', p, { damage: 0, element }); break;
       case 'stomp': this.motion.start('stomp', p, { damage, element, width: level === 3 ? 128 : 98 }); break;
       case 'wingbeat': this.motion.start('wingbeat', p, { damage, element }); break;
       case 'lunge':
-        if (DINOSAURS[p.mount].dash || DINOSAURS[p.mount].roll) p.dash = Math.max(p.dash, 11);
-        area('rush', 20, 47, { life: 11 });
+        p.dash = Math.max(p.dash, 11);
         break;
       case 'air':
         if (!p.grounded && !p.swimming) p.vy = Math.max(p.vy, 1.9);
-        area('slash', 22, 47, { height: 53 }); break;
+        p.melee(this.game, damage, 18, false, element); break;
       case 'echo':
         area('rush', 28, 40, { delay: 6 });
         area('rush', 53, 43, { delay: 14 }); break;
@@ -403,7 +451,7 @@ class CombatSystem {
       { element, damage, width, ...options });
     switch (p.strikeMove) {
       case 'basic':
-        if (weapon.speed) fire(); else p.melee(this.game, damage, weapon.reach ?? 18);
+        if (weapon.speed) fire(); else p.melee(this.game, damage, (weapon.reach ?? 18) - 3);
         break;
       case 'shock':
         this.motion.start('hammer', p, { damage, element, width: 94 }); break;
@@ -427,10 +475,10 @@ class CombatSystem {
       case 'skip': fire({ bounces: 2, gravity: .16, lift: -1.9 }); break;
       case 'burstStone': fire({ bounces: 2, gravity: .18, lift: -1.5, splash: 37, size: 8 }); break;
       case 'twinCut':
-        p.melee(this.game, damage, 26, false, element);
-        area('slash', 25, 54, { delay: 7, life: 14 }); break;
+        p.melee(this.game, damage, 20, false, element);
+        area('slash', 20, 41, { height: 25, delay: 7, life: 14, cone: p.facing }); break;
       case 'crossCut':
-        p.melee(this.game, damage, 30, true, element);
+        p.melee(this.game, damage, 22, true, element);
         area('wave', 23, 34, { life: 30, vx: p.facing * 3, cadence: 13 }); break;
       case 'splitRing': fire({ lift: -.6, pierce: 2 }); fire({ lift: .55, pierce: 2 }); break;
       case 'seekRing': fire({ homing: true, pierce: 3, splash: 27, size: 8 }); break;

@@ -42,12 +42,17 @@ Giữ **A** hoặc đánh liên tiếp để nối combo. Khủng long cấp 2 c
 
 | Thú cưỡi | Chiêu và cách dùng |
 | --- | --- |
+| Rêu | **A** cắn. **S** gầm để ngắt đòn quái thường và làm chậm boss. |
+| Sương, Than, Móng Lướt và Sấm Lam | Mở đầu bằng cú cắn khi nhấn **A**. Sương vẫn có thể bắn băng bằng **↓ + A**. |
 | Than cấp 2–3 | **S** để hít hơi rồi phun lửa hình nón. Lửa bị địa hình chặn, gây thiêu đốt và để lại đốm lửa trên nền ở cấp 3. Giữ **↓ + S** để gầm, ngắt đà tấn công của quái thường và làm chậm boss. |
 | Than và Triều cấp 3 | Đòn cắn trong chuỗi **A** có thể ghì rồi nuốt quái nhỏ ít máu, hồi tối đa 1 máu. Khi Triều đang bơi, dùng **↓ + A** để cắn ngay. |
-| Sừng Hổ Phách và Gai Mộc cấp 2–3 | **S** để dậm. Sóng chỉ phát ra khi chân chạm nền rồi lan theo mặt nền. **F** của Sừng cấp 3 là Địa Chấn, có phạm vi rộng hơn và phá được đá đặc biệt. |
+| Sừng Hổ Phách | **A** thúc sừng. **S** lao tới húc ở cả ba cấp. Từ cấp 2, dùng **↓ + S** để dậm đất. **F** ở cấp 3 tạo Địa Chấn và phá được đá đặc biệt. |
+| Gai Mộc cấp 2–3 | **S** dậm đất. Sóng chỉ phát khi chân chạm nền rồi lan theo mặt nền. |
 | Giáp Ngọc và Gió cấp 2–3 | Giáp Ngọc đập đất trong combo **A**. Gió đập cánh vào cả hai phía khi mở combo **A**. |
 
 Vũ khí có tên, hình và cơ chế riêng theo cấp. Ví dụ Rìu Thép ném hai lưỡi, rìu cấp 3 xuyên quái và tạo sóng. Cung cấp 2 bắn theo hình quạt và cấp 3 gọi mưa tên. Boomerang quay về, cấp cao có thể ném hai hướng hoặc tìm mục tiêu. Búa cấp cao tạo sóng chấn động hoặc nổ điện. Cấp trang bị tiếp tục dùng định dạng lưu hiện tại.
+
+Khi đang cưỡi, đáp từ trên xuống trúng đầu quái để nảy lên. Cú đạp gây **3 / 4 / 5 sát thương** ở cấp **1 / 2 / 3**. Đòn cắn, thúc sừng và quét đuôi tính tầm đến mép thân quái và bị tường chặn.
 
 Sấm Lam có thể mua ở Đỉnh Sương Trắng hoặc Thành Nhật Thực, cũng có trứng trên nền cao phía đông của Đỉnh Sương Trắng. Giữ **↓** và đánh khi Gió đang ở trên không để bổ nhào, hoặc khi Triều đang bơi để cắn. Địa Chấn của Sừng Hổ Phách có thể phá tảng đá đặc biệt trên nền trong Hang Hổ Phách.
 
@@ -55,9 +60,9 @@ Giỏ táo cho 3 táo và hồi tối đa 1 máu. Tim hồi tối đa 2 máu và
 
 **Rìu Đá Xoáy** bay theo vòng cung. **Cầu Lửa Hổ Phách** bay xa hơn và nảy một lần khi chạm mặt trên của nền đặc. Rìu dùng để mở cổng vẫn nằm trên tán cây trong rừng. Hai kiểu đòn lấy cảm hứng từ [Hudson’s Adventure Island](https://www.youtube.com/watch?v=v_C-Yql7bHg).
 
-**Sừng Hổ Phách** nở từ trứng trên nền có dây leo sau vực đầu tiên trong Rừng Tán Biếc. Nhấn **S** để húc ở cấp 1. **Giáp Ngọc** nở từ trứng trên nền gần giữa Vịnh Vỏ Ốc. Nhấn **S** để chặn đòn địch trong chốc lát. Vực và dung nham vẫn gây sát thương.
+**Sừng Hổ Phách** nở từ trứng trên nền có dây leo sau vực đầu tiên trong Rừng Tán Biếc. **Giáp Ngọc** nở từ trứng trên nền gần giữa Vịnh Vỏ Ốc. Nhấn **S** để chặn đòn địch trong chốc lát. Vực và dung nham vẫn gây sát thương.
 
-**Móng Lướt** ở trên nền cao phía cuối Rừng Tán Biếc. **A** cào móng, **S** vồ tới trước. **Gai Mộc** ở trên nền tuyết phía đông Đỉnh Sương Trắng. **A** quét đuôi cả hai phía, **S** dựng giáp tạm thời ở cấp 1. Cả hai cũng có trong mục Khủng long của chợ tại khu vực gặp chúng. Raptor Rình và Cá Sấu Đầm vồ sau khi hiện dấu cảnh báo. Quái Phun Bào Tử đứng lấy đà rồi nhả đạn. Các sinh vật này lấy ý tưởng từ [video về The Isle](https://www.youtube.com/watch?v=_irGeNZKRUI).
+**Móng Lướt** ở trên nền cao phía cuối Rừng Tán Biếc. **A** cắn, **S** vồ tới trước. **Gai Mộc** ở trên nền tuyết phía đông Đỉnh Sương Trắng. **A** quét đuôi cả hai phía, **S** dựng giáp tạm thời ở cấp 1. Cả hai cũng có trong mục Khủng long của chợ tại khu vực gặp chúng. Raptor Rình và Cá Sấu Đầm vồ sau khi hiện dấu cảnh báo. Quái Phun Bào Tử đứng lấy đà rồi nhả đạn. Các sinh vật này lấy ý tưởng từ [video về The Isle](https://www.youtube.com/watch?v=_irGeNZKRUI).
 
 Bấm **Toàn màn hình** để dùng toàn bộ vùng 16:9 trên màn Full HD, QHD hoặc 4K. Trong cửa sổ, game ưu tiên tỷ lệ phóng nguyên theo pixel vật lý. Màn hẹp hơn một khung chơi dùng nearest-neighbor với tỷ lệ thu nhỏ vừa màn hình.
 

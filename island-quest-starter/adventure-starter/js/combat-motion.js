@@ -13,6 +13,7 @@ class CombatMotion {
       kind, player, mount: player.mount, facing: player.facing, tick: 0, wait: 0, target: null,
       ...timing, ...options
     };
+    if (kind === 'bite' && options.fast) Object.assign(this.current, { windup: 4, active: 4, recovery: 5 });
     if (timing.ground || kind === 'roar') {
       player.dash = 0;
       player.vx *= .28;
@@ -52,7 +53,7 @@ class CombatMotion {
     const { player: p, kind, facing, element, damage } = move;
     const x = p.x + p.w / 2, y = p.y + p.h / 2;
     if (kind === 'bite' || kind === 'bash' || kind === 'sweep') {
-      const targets = this.combat.reach(p, move.reach ?? 24, kind === 'sweep' && move.sweep, facing);
+      const targets = this.combat.reach(p, move.reach ?? 17, kind === 'sweep' && move.sweep, facing);
       this.game.audio.effect(kind === 'bite' ? 'chomp' : 'swingHit');
       const prey = targets.find(enemy => !enemy.flash && !enemy.isBoss && enemy.h <= 16 &&
         enemy.hp <= damage + 1 && move.swallow);
@@ -77,7 +78,7 @@ class CombatMotion {
     if (kind === 'roar' || kind === 'wingbeat') {
       this.game.audio.effect(kind);
       this.combat.field(kind, x, y, {
-        element, damage, width: kind === 'roar' ? 157 : 96, height: kind === 'roar' ? 80 : 60,
+        element, damage, width: move.width ?? (kind === 'roar' ? 157 : 96), height: kind === 'roar' ? 80 : 60,
         life: kind === 'roar' ? 27 : 16, radiusWave: true
       });
       return;

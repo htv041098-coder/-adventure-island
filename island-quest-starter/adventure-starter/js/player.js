@@ -81,20 +81,22 @@ class Player {
     Dinosaur.skill(this, game);
     if (input.take('ultimate')) game.combat.ultimate(this);
     if (this.flying) this.climbing = false;
+    const previousX = this.x, previousY = this.y;
     world.physics.move(this);
+    const stomped = game.combat.headStomp(this, previousX, previousY);
     if (input.held('attack') || input.take('attack')) {
       input.take('attack');
       if (!this.attackCooldown) this.attack(game);
     }
     if (this.dash) {
-      for (const enemy of world.enemies) {
-        if (enemy.hp > 0 && !this.guard.has(enemy) && overlaps(expand(this, 4), enemy)) {
+      for (const enemy of game.combat.reach(this, this.mount === 'horn' ? 11 : 7, false, this.facing)) {
+        if (!this.guard.has(enemy) && game.combat.hit(enemy, (mount.dash ?? mount.roll).damage + mountBonus,
+          this.mount === 'horn' ? 'earth' : null, this.facing)) {
           this.guard.add(enemy);
-          game.combat.hit(enemy, (mount.dash ?? mount.roll).damage + mountBonus,
-            this.mount === 'horn' ? 'earth' : null, this.facing);
         }
       }
     } else this.guard.clear();
+    return stomped;
   }
 
   attack(game) {
@@ -103,10 +105,9 @@ class Player {
     else game.combat.weaponAttack(this);
   }
   melee(game, damage, reach, sweep = false, element = null) {
-    const hitbox = { x: this.facing < 0 || sweep ? this.x - reach : this.x,
-      y: this.y - 3, w: this.w + reach * (sweep ? 2 : 1), h: 23 };
-    for (const enemy of game.world.enemies) {
-      if (enemy.hp > 0 && overlaps(hitbox, enemy)) game.combat.hit(enemy, damage, element, this.facing);
+    for (const enemy of game.combat.reach(this, reach, sweep, this.facing)) {
+      const direction = Math.sign(enemy.x + enemy.w / 2 - this.x - this.w / 2) || this.facing;
+      game.combat.hit(enemy, damage, element, direction);
     }
   }
 

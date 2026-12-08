@@ -355,7 +355,7 @@ class GameEngine {
     }
     if (input.take('interact')) this.interact();
     if (this.screen !== 'play') return;
-    player.update(this);
+    const stomped = player.update(this);
     if (this.screen !== 'play') return;
     const lava = this.world.collision.has(player, '^');
     if (player.y > 243 || lava && player.mount !== 'red') {
@@ -375,7 +375,8 @@ class GameEngine {
     for (const enemy of this.world.enemies) {
       if (enemy.hp <= 0) continue;
       this.combat.updateEnemy(enemy);
-      if (enemy.hp > 0 && this.combat.motion.current?.target !== enemy && overlaps(player, enemy) && !player.dash) {
+      if (enemy.hp > 0 && enemy !== stomped && this.combat.motion.current?.target !== enemy &&
+          overlaps(player, enemy) && !player.dash) {
         player.hurt(enemy.damage, enemy.x, this);
       }
     }

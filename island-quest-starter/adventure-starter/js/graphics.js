@@ -292,7 +292,7 @@ class SkillEffects {
       this.ring(x, y - (move.kind === 'roar' ? 20 : 1), radius, radius * .33, frame * .15, 4.8, color);
     }
     if (move.kind === 'bite' && charged && move.tick < move.windup + 4) {
-      const jawX = x + facing * (move.reach - 2);
+      const jawX = x + facing * (p.w / 2 + move.reach - 2);
       const jawY = y - 17;
       this.pixel(jawX + facing * 4, jawY, 2, 1, light);
       this.pixel(jawX + facing * 6, jawY - 3, 1, 2, color);
@@ -306,7 +306,7 @@ class SkillEffects {
         this.ring(x + d * 21, y - 13, 14, 12, d < 0 ? 1.8 : -1.34, 2.4, color);
       }
     }
-    if (move.kind === 'bash' && active) this.pixel(x + facing * 24, y - 15, 5, 4, light);
+    if (move.kind === 'bash' && active) this.pixel(x + facing * (p.w / 2 + move.reach - 1), y - 12, 4, 3, light);
   }
 
   cast(position, cam, frame, cast) {
@@ -373,6 +373,12 @@ class SkillEffects {
       }
       this.g.globalAlpha = .92;
       this.pixel(origin - 2, y - 2, 7, 5, light);
+    } else if (field.kind === 'head-impact') {
+      const distance = 2 + field.age;
+      for (const side of [-1, 1]) {
+        this.pixel(x + side * distance, y - field.age * .45, 3, 2, color);
+        this.pixel(x + side * (distance * .55), y - 2 - field.age * .7, 2, 2, light);
+      }
     } else if (field.kind === 'embers') {
       for (let i = 0; i < 5; i++) {
         const px = x - 8 + i * 4;
